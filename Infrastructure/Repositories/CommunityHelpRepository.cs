@@ -51,7 +51,7 @@ namespace CommUnityApp.InfrastructureLayer.Repositories
         Guid userId,
         int pageNumber,
         int pageSize,
-        string? search,
+        string? search, 
         string? status)
         {
             using var con = new SqlConnection(
