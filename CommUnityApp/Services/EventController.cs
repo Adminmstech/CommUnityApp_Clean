@@ -693,9 +693,12 @@ namespace CommUnityApp.Services
         }
 
         [HttpGet("GetEventsDropdown")]
-        public async Task<IActionResult> GetEventsDropdown()
+        public async Task<IActionResult> GetEventsDropdown([FromQuery] long communityId)
         {
-            var result = await _repository.GetEventsDropdown();
+            if (communityId <= 0)
+                return BadRequest("Valid CommunityId is required.");
+
+            var result = await _repository.GetEventsDropdown(communityId);
 
             return Ok(result);
         }

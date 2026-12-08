@@ -38,38 +38,40 @@ namespace CommUnityApp.Services
             }
 
 
-            [HttpGet("GetCommunityHelpRequests")]
-            public async Task<IActionResult> GetCommunityHelpRequests(
-                [FromQuery] long communityId,
-                [FromQuery] Guid? userId = null,
-                [FromQuery] int pageNumber = 1,
-                [FromQuery] int pageSize = 10,
-                [FromQuery] string? search = null,
-                [FromQuery] string? status = null)
+        [HttpGet("GetCommunityHelpRequests")]
+        public async Task<IActionResult> GetCommunityHelpRequests(
+[FromQuery] long communityId,
+[FromQuery] Guid userId,
+[FromQuery] int pageNumber = 1,
+[FromQuery] int pageSize = 10,
+[FromQuery] string? search = null,
+[FromQuery] string? status = null)
+        {
+            if (communityId <= 0)
+                return BadRequest("CommunityId is required.");
+
+            if (userId == Guid.Empty)
+                return BadRequest("Valid UserId is required.");
+
+            var result = await _repository.GetCommunityHelpRequests(
+                communityId,
+                userId,
+                pageNumber,
+                pageSize,
+                search,
+                status);
+
+            return Ok(new
             {
-                if (communityId <= 0)
-                    return BadRequest("CommunityId is required.");
-
-                var result =
-                    await _repository.GetCommunityHelpRequests(
-                        communityId,
-                        userId,
-                        pageNumber,
-                        pageSize,
-                        search,
-                        status);
-
-                return Ok(new
-                {
-                    totalRecords = result.TotalRecords,
-                    pageNumber,
-                    pageSize,
-                    data = result.Data
-                });
-            }
+                totalRecords = result.TotalRecords,
+                pageNumber,
+                pageSize,
+                data = result.Data
+            });
+        }
 
 
-            [HttpGet("GetHelpRequestDetails")]
+        [HttpGet("GetHelpRequestDetails")]
             public async Task<IActionResult> GetHelpRequestDetails(
                 [FromQuery] long helpRequestId)
             {
@@ -256,6 +258,7 @@ namespace CommUnityApp.Services
 
             return Guid.TryParse(userId, out Guid id) ? id : Guid.Empty;
         }
+
         [HttpPost("SendMessage")]
         public async Task<IActionResult> SendMessage([FromBody] SendCommunityHelpMessageModel model)
         {
@@ -268,15 +271,6 @@ namespace CommUnityApp.Services
                 });
             }
 
-            if (model.SenderUserId == Guid.Empty)
-            {
-                return BadRequest(new
-                {
-                    status = false,
-                    message = "Valid SenderUserId is required."
-                });
-            }
-
             if (string.IsNullOrWhiteSpace(model.Message))
             {
                 return BadRequest(new
@@ -286,17 +280,30 @@ namespace CommUnityApp.Services
                 });
             }
 
+            // Get the actual logged-in user.
+            // Do not trust SenderUserId sent by the mobile app.
+            Guid senderUserId = GetLoggedInUserId();
+
+            if (senderUserId == Guid.Empty)
+            {
+                return Unauthorized(new
+                {
+                    status = false,
+                    message = "Unable to identify the logged-in user."
+                });
+            }
+
             var result = await _repository.SendMessage(
                 model.ConnectionId,
-                model.SenderUserId,
+                senderUserId,
                 model.Message.Trim());
 
-            if (result == null || (int)result.ResultId == 0)
+            if (result == null || Convert.ToInt32(result.ResultId) == 0)
             {
                 return BadRequest(new
                 {
                     status = false,
-                    message = result?.ResultMessage
+                    message = result?.ResultMessage ?? "Unable to send message."
                 });
             }
 

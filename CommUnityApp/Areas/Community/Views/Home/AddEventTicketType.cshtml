@@ -102,6 +102,8 @@
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 <script>
+    var communityId = '@(Context.Session.GetString("CommunityId") ?? "")';
+    console.log("Logged-in CommunityId:", communityId);
 
     $(document).ready(function () {
 
@@ -111,33 +113,53 @@
 
     function LoadEvents() {
 
+        if (!communityId || parseInt(communityId) <= 0) {
+            console.error("CommunityId is missing from session.");
+            alert("Community information not found. Please login again.");
+            return;
+        }
+
         $.ajax({
             url: '/api/Event/GetEventsDropdown',
             type: 'GET',
+            data: {
+                communityId: parseInt(communityId)
+            },
+
             success: function (response) {
+
+                console.log("Events response:", response);
 
                 $("#EventId").empty();
 
                 $("#EventId").append(
-                    '<option value="">Select Event</option>');
+                    '<option value="">Select Event</option>'
+                );
 
                 $.each(response, function (i, item) {
 
                     $("#EventId").append(
-                        '<option value="' + item.eventId + '">' +
-                        item.eventName +
-                        '</option>');
+                        $('<option>', {
+                            value: item.eventId,
+                            text: item.eventName
+                        })
+                    );
+
                 });
 
+                if (response.length === 0) {
+                    console.log("No active events found for CommunityId: " + communityId);
+                }
             },
-            error: function () {
+
+            error: function (xhr) {
+
+                console.error("Event dropdown error:", xhr.responseText);
 
                 alert("Failed to load events.");
-
             }
         });
     }
-
     function AddEventTicketType() {
 
         if ($("#EventId").val() == "") {
