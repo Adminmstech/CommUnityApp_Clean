@@ -956,13 +956,14 @@ namespace CommUnityApp.InfrastructureLayer.Repositories
             }
         }
 
-        public async Task<List<EventDropdownModel>> GetEventsDropdown()
+        public async Task<List<EventDropdownModel>> GetEventsDropdown(long communityId)
         {
             using (var con = new SqlConnection(
                 _configuration.GetConnectionString("DefaultConnection")))
             {
                 var result = await con.QueryAsync<EventDropdownModel>(
                     "SP_GetEventsDropdown",
+                    new { CommunityId = communityId },
                     commandType: CommandType.StoredProcedure);
 
                 return result.ToList();

@@ -14,7 +14,7 @@ namespace CommUnityApp.ApplicationCore.Interfaces
             Task<CommunityHelpResult> CreateHelpRequest(CreateCommunityHelpRequestModel model);
 
             Task<(int TotalRecords, List<CommunityHelpRequestResponse> Data)>
-            GetCommunityHelpRequests(long communityId,Guid? userId,int pageNumber,int pageSize,string? search,string? status);
+            GetCommunityHelpRequests(long communityId,Guid userId,int pageNumber,int pageSize,string? search,string? status);
 
             Task<CommunityHelpRequestDetailsResponse>GetHelpRequestDetails(long helpRequestId);
 

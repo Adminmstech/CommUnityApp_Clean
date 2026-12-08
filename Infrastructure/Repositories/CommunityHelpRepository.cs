@@ -46,16 +46,17 @@ namespace CommUnityApp.InfrastructureLayer.Repositories
 
 
         public async Task<(int TotalRecords, List<CommunityHelpRequestResponse> Data)>
-            GetCommunityHelpRequests(
-                long communityId,
-                Guid? userId,
-                int pageNumber,
-                int pageSize,
-                string? search,
-                string? status)
+    GetCommunityHelpRequests(
+        long communityId,
+        Guid userId,
+        int pageNumber,
+        int pageSize,
+        string? search, 
+        string? status)
         {
-            using var con = new SqlConnection(_configuration.GetConnectionString("DefaultConnection"));
-
+            using var con = new SqlConnection(
+                _configuration.GetConnectionString("DefaultConnection"));
+             
             var parameters = new DynamicParameters();
 
             parameters.Add("@CommunityId", communityId);

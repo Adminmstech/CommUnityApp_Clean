@@ -50,7 +50,7 @@ namespace CommUnityApp.ApplicationCore.Interfaces
         Task<dynamic> CheckInTicket(string ticketCode);
         Task<List<EventTicketTypeModel>> GetTicketTypesByEventId(int eventId);
         Task<dynamic> AddEventTicketType(AddEventTicketTypeModel model);
-        Task<List<EventDropdownModel>> GetEventsDropdown();
+        Task<List<EventDropdownModel>> GetEventsDropdown(long communityId);
         Task<List<EventTicketTypeListModel>> GetEventTicketTypes();
         Task<dynamic> DeleteEventTicketType(int ticketTypeId);
 
