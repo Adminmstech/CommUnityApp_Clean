@@ -1,4 +1,6 @@
 ﻿using CommUnityApp.ApplicationCore.Interfaces;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CommUnityApp.Areas.Business.Controllers
@@ -42,13 +44,31 @@ namespace CommUnityApp.Areas.Business.Controllers
             return View();
         }
 
-        [HttpPost]
-        public IActionResult Logout()
-        {
-            HttpContext.Session.Remove("BusinessId");
-            HttpContext.Session.Remove("BusinessAdminAuthenticated");
+        //[HttpPost]
+        //public IActionResult Logout()
+        //{
+        //    HttpContext.Session.Remove("BusinessId");
+        //    HttpContext.Session.Remove("BusinessAdminAuthenticated");
 
-            return RedirectToAction(nameof(Login));
+        //    return RedirectToAction(nameof(Login));
+        //}
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Logout()
+        {
+            HttpContext.Session.Clear();
+
+            await HttpContext.SignOutAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme
+            );
+            Response.Headers["Cache-Control"] =
+                "no-cache, no-store, must-revalidate";
+
+            Response.Headers["Pragma"] = "no-cache";
+            Response.Headers["Expires"] = "0";
+
+            return RedirectToAction("Login", "BusinessWebApp");
         }
     }
 }

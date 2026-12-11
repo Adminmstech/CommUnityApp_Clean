@@ -1,6 +1,8 @@
 ﻿
 using Microsoft.AspNetCore.Mvc;
 using CommUnityApp.ApplicationCore.Interfaces;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication;
 
 namespace CommUnityApp.Areas.Community.Controllers
 {
@@ -43,13 +45,31 @@ namespace CommUnityApp.Areas.Community.Controllers
             return View();
         }
 
-        [HttpPost]
-        public IActionResult Logout()
-        {
-            HttpContext.Session.Remove("CommunityId");
-            HttpContext.Session.Remove("CommunityAdminAuthenticated");
+        //[HttpPost]
+        //public IActionResult Logout()
+        //{
+        //    HttpContext.Session.Remove("CommunityId");
+        //    HttpContext.Session.Remove("CommunityAdminAuthenticated");
 
-            return RedirectToAction(nameof(Login));
+        //    return RedirectToAction(nameof(Login));
+        //}
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Logout()
+        {
+            HttpContext.Session.Clear();
+
+            await HttpContext.SignOutAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme
+            );
+            Response.Headers["Cache-Control"] =
+                "no-cache, no-store, must-revalidate";
+
+            Response.Headers["Pragma"] = "no-cache";
+            Response.Headers["Expires"] = "0";
+
+            return RedirectToAction("Login", "CommunityWebApp");
         }
     }
 }

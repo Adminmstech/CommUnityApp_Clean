@@ -330,6 +330,19 @@
             .panel {
                 padding: 17px !important
             }
+
+            .logout-btn {
+                background: #fff !important;
+                color: #b42318 !important;
+                border: 1px solid #f0c5c1 !important;
+                padding: 10px 20px !important;
+                border-radius: 10px !important;
+                font-weight: 750;
+            }
+
+                .logout-btn:hover {
+                    background: #fff2f1 !important;
+                }
         }
 
     </style>
@@ -338,12 +351,18 @@
 <body>
     <header>
         <strong>IndoCommunity Business Portal</strong>
-        <form method="post" action="/BusinessWebApp/Logout">
+
+        <form id="logoutForm"
+              method="post"
+              action="@Url.Action("Logout", "BusinessWebApp", new { area = "Business" })">
+
             @Html.AntiForgeryToken()
-            <button type="submit">Logout</button>
+
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
         </form>
     </header>
-
     <main>
         <div class="premium-head">
             <div>
@@ -1057,8 +1076,15 @@
                     loadHistory();
                 }
             });
-        });
 
+
+        });
+        document.getElementById("logoutForm")
+            .addEventListener("submit", async function () {
+
+                await stopScanner();
+
+            });
 
         // INITIAL LOAD
         loadPromotions();

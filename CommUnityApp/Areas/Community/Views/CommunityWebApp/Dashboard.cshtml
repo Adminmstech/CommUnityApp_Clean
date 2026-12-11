@@ -298,6 +298,19 @@
             .panel {
                 padding: 16px;
             }
+
+            .logout-btn {
+                background: #fff !important;
+                color: #b42318 !important;
+                border: 1px solid #f0c5c1 !important;
+                padding: 10px 20px !important;
+                border-radius: 10px !important;
+                font-weight: 750;
+            }
+
+                .logout-btn:hover {
+                    background: #fff2f1 !important;
+                }
         }
     </style>
 </head>
@@ -307,9 +320,15 @@
     <header>
         <strong>IndoCommunity Community Portal</strong>
 
-        <form method="post" action="/CommunityWebApp/Logout">
+        <form id="logoutForm"
+              method="post"
+              action="@Url.Action("Logout", "CommunityWebApp", new { area = "Community" })">
+
             @Html.AntiForgeryToken()
-            <button type="submit" class="secondary">Logout</button>
+
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
         </form>
     </header>
 
@@ -333,7 +352,7 @@
                 <small>Total Events</small>
                 <strong id="eventCount">0</strong>
             </div>
-
+             
             <div class="stat-card">
                 <small>Event Bookings</small>
                 <strong id="bookingCount">0</strong>
@@ -579,15 +598,50 @@
         }
 
         // FORMAT DATE
+        // FORMAT DATE AND TIME
         function formatDate(value) {
 
-            if (!value) return "";
+            if (value === null || value === undefined || value === "") {
+                return "";
+            }
 
             const date = new Date(value);
 
-            return isNaN(date.getTime())
-                ? value
-                : date.toLocaleString();
+            if (isNaN(date.getTime())) {
+                return String(value);
+            }
+
+            return date.toLocaleString("en-IN", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: true
+            });
+        }
+
+        // FORMAT GRID VALUES
+        function formatGridValue(key, value) {
+
+            if (value === null || value === undefined || value === "") {
+                return "";
+            }
+
+            const columnName = key.toLowerCase();
+
+            const isDateTimeColumn =
+                columnName.includes("date") ||
+                columnName.includes("time") ||
+                columnName.includes("createdat") ||
+                columnName.includes("updatedat");
+
+            if (isDateTimeColumn) {
+                return formatDate(value);
+            }
+
+            return String(value);
         }
 
         // CREATE TABLE CELL
@@ -646,7 +700,13 @@
                 const row = document.createElement("tr");
 
                 columns.forEach(column => {
-                    addCell(row, item[column.key]);
+
+                    const value = formatGridValue(
+                        column.key,
+                        item[column.key]
+                    );
+
+                    addCell(row, value);
                 });
 
                 body.appendChild(row);
@@ -815,6 +875,7 @@
         }
 
         // LOAD EVENT BOOKINGS
+        // LOAD EVENT BOOKINGS
         async function loadBookings() {
 
             const eventId = Number(
@@ -837,10 +898,25 @@
                 document.getElementById("bookingCount").textContent =
                     result.count ?? result.Count ?? items.length;
 
+                const hiddenColumns = [
+                    "userid",
+                    "eventid"
+                ];
+
+                const preferredColumns = items.length
+                    ? Object.keys(items[0])
+                        .filter(key => !hiddenColumns.includes(key.toLowerCase()))
+                        .map(key => ({
+                            key: key,
+                            label: key
+                        }))
+                    : [];
+
                 renderDynamicTable(
                     "bookingsHead",
                     "bookingsBody",
-                    items
+                    items,
+                    preferredColumns
                 );
 
                 showMessage(
@@ -854,6 +930,7 @@
             }
         }
 
+        // LOAD EVENT TICKETS
         // LOAD EVENT TICKETS
         async function loadTickets() {
 
@@ -877,10 +954,24 @@
                 document.getElementById("ticketCount").textContent =
                     result.count ?? result.Count ?? items.length;
 
+                const hiddenColumns = [
+                    "eventid"
+                ];
+
+                const preferredColumns = items.length
+                    ? Object.keys(items[0])
+                        .filter(key => !hiddenColumns.includes(key.toLowerCase()))
+                        .map(key => ({
+                            key: key,
+                            label: key
+                        }))
+                    : [];
+
                 renderDynamicTable(
                     "ticketsHead",
                     "ticketsBody",
-                    items
+                    items,
+                    preferredColumns
                 );
 
                 showMessage(
@@ -921,7 +1012,7 @@
                     "historyHead",
                     "historyBody",
                     items
-                ); 
+                );
 
                 showMessage(
                     "historyMessage",
@@ -1215,31 +1306,6 @@
         }
 
 
-        // STOP TICKET QR SCANNER
-        async function stopScanner() {
-
-            if (!html5QrCode || !scannerRunning) return;
-
-            try {
-
-                await html5QrCode.stop();
-
-                console.log("QR scanner stopped.");
-
-            }
-            catch (error) {
-
-                console.error("Scanner stop error:", error);
-            }
-            finally {
-
-                scannerRunning = false;
-
-                document.getElementById("startScanButton").disabled = false;
-                document.getElementById("stopScanButton").disabled = true;
-            }
-        }
-
         // STOP SCANNER
         async function stopScanner() {
 
@@ -1325,6 +1391,13 @@
             await loadCommunityDetails();
             await loadEvents();
         });
+
+        document.getElementById("logoutForm")
+            .addEventListener("submit", async function () {
+
+                await stopScanner();
+
+            });
 
     </script>
 
